@@ -1,10 +1,10 @@
-name: cheduk_flutter
-description: "A new Flutter project."
+name: cheduk
+description: "육각형 보드에서 정보 취득과 수반 포획으로 승리하는 2인 전략 게임 CheDuk."
 publish_to: 'none'
 version: 0.1.0+1
 
 environment:
-  sdk: ^3.12.2
+  sdk: ^3.13.1
 
 dependencies:
   flutter:
@@ -17,3 +17,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - imgs/Red/
+    - imgs/Blue/

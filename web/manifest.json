@@ -1,12 +1,12 @@
 {
-    "name": "cheduk_flutter",
-    "short_name": "cheduk_flutter",
+    "name": "CheDuk · 체둑",
+    "short_name": "CheDuk",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F2F4ED",
+    "theme_color": "#277B68",
+    "description": "정보 취득과 수반 포획으로 승리하는 2인 육각 전략 보드게임.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

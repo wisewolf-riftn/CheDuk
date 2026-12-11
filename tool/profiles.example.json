@@ -1,0 +1,30 @@
+{
+  "profiles": [
+    {
+      "name": "raider",
+      "label": "대사관 급습형",
+      "material": 4,
+      "intel": 20,
+      "spyProgress": 15,
+      "pressure": 2,
+      "safety": 3,
+      "denial": 4,
+      "embassy": 18,
+      "mobility": 0.2,
+      "exploration": 0.08
+    },
+    {
+      "name": "patient",
+      "label": "수비 후 반격형",
+      "material": 7,
+      "intel": 11,
+      "spyProgress": 4,
+      "pressure": 5,
+      "safety": 14,
+      "denial": 12,
+      "embassy": 5,
+      "mobility": 0.3,
+      "exploration": 0.02
+    }
+  ]
+}
