@@ -234,12 +234,48 @@ class BotAgent {
   ) {
     // Seeded shuffle breaks equal ordering without introducing a color preference.
     final ordered = [...actions]..shuffle(random);
+    final inDanger = _chiefAttacked(game.state, features);
     final priorities = {
       for (final action in ordered)
-        action: _priority(game, action, features, context),
+        action:
+            _priority(game, action, features, context) +
+            // Keep every defence inside the beam: besides moving the chief or
+            // taking the attacker, this covers blocks and moving a bridge away.
+            (inDanger && _savesChief(game, action, context) ? 20000 : 0),
     };
     ordered.sort((a, b) => priorities[b]!.compareTo(priorities[a]!));
     return ordered;
+  }
+
+  bool _chiefAttacked(GameState state, PositionFeatures features) {
+    final chief = state.pieces
+        .where(
+          (piece) => piece.team == state.turn && piece.type == PieceType.chief,
+        )
+        .firstOrNull
+        ?.position;
+    return chief != null &&
+        features.attacks[state.turn.opponent]!.contains(chief);
+  }
+
+  /// Whether the acting team's threatened chief is safe after [action].
+  bool _savesChief(
+    CheDukGame game,
+    SimAction action,
+    EvaluationContext context,
+  ) {
+    final team = game.state.turn;
+    final branch = game.fork();
+    applyResolved(branch, action, context);
+    if (branch.state.result != null) {
+      return branch.state.result!.winner != team.opponent;
+    }
+    final chief = branch.state.pieces
+        .firstWhere(
+          (piece) => piece.team == team && piece.type == PieceType.chief,
+        )
+        .position;
+    return !PositionFeatures(branch).attacks[team.opponent]!.contains(chief);
   }
 
   double _priority(

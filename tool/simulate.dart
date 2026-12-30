@@ -318,7 +318,7 @@ Future<void> main(List<String> args) async {
     );
     final metadata = {
       'schemaVersion': 1,
-      'agentVersion': 1,
+      'agentVersion': 2,
       'sourceFingerprint': await sourceFingerprint(),
       'dartVersion': Platform.version,
       'workers': workers,

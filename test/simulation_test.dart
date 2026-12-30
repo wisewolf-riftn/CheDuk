@@ -161,6 +161,37 @@ void main() {
     },
   );
 
+  test('every heuristic bot answers a chief threat it can only block', () {
+    for (final profile in BotProfile.builtIns.where(
+      (profile) => !profile.randomPlay,
+    )) {
+      for (final depth in [1, 2]) {
+        final game = CheDukGame(random: Random(1));
+        game.chooseEmbassy(parseCell('E3'));
+        game.chooseEmbassy(parseCell('D6'));
+        for (final cell in ['C6', 'F3', 'C7', 'E2', 'D7', 'D1']) {
+          game.placeSpy(parseCell(cell));
+        }
+        // The envoy threatens the chief over the guard. Neither the chief nor a
+        // capture can answer: the bot must block the row or move the guard.
+        game.move('red_envoy_1', parseCell('G8'));
+        final chief = game.state.piece('blue_chief_1').position!;
+        expect(game.legalMoves('red_envoy_1'), contains(chief));
+        expect(game.legalMoves('blue_chief_1'), isEmpty);
+        BotAgent(
+          PlayerSpec(profile),
+          Random(5),
+          SearchSettings(depth: depth),
+        ).chooseAction(game, EvaluationContext(game.state)).apply(game);
+        expect(
+          PositionFeatures(game).attacks[Team.red],
+          isNot(contains(game.state.piece('blue_chief_1').position)),
+          reason: '${profile.name}, depth $depth',
+        );
+      }
+    }
+  });
+
   test(
     'suite schedules 529 ambassador combinations and color-swapped legs',
     () {
