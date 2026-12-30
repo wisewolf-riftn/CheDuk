@@ -51,9 +51,9 @@ void main() {
       expect(Hex.at(0, 9).isOnBoard, false);
     });
 
-    test('all 529 embassy combinations yield legal, disjoint setup', () {
-      expect(CheDukGame.embassyCandidates(Team.red).length, 23);
-      expect(CheDukGame.embassyCandidates(Team.blue).length, 23);
+    test('all 289 embassy combinations yield legal, disjoint setup', () {
+      expect(CheDukGame.embassyCandidates(Team.red).length, 17);
+      expect(CheDukGame.embassyCandidates(Team.blue).length, 17);
       for (final red in CheDukGame.embassyCandidates(Team.red)) {
         for (final blue in CheDukGame.embassyCandidates(Team.blue)) {
           final game = CheDukGame(random: Random(7));
@@ -97,14 +97,14 @@ void main() {
       }
     });
 
-    test('limited space excludes spies instead of capturing them', () {
+    test('small territory excludes unused spies instead of capturing them', () {
       final game = CheDukGame(random: Random(1));
-      game.chooseEmbassy(Hex.at(0, 5));
-      game.chooseEmbassy(Hex.at(7, 4));
+      game.chooseEmbassy(Hex.at(1, 6));
+      game.chooseEmbassy(Hex.at(5, 3));
       if (game.state.phase == GamePhase.choosingOrder) {
         game.chooseOrder(playFirst: true);
       }
-      expect(game.state.spyQuotas, {Team.red: 1, Team.blue: 2});
+      expect(game.state.spyQuotas, {Team.red: 2, Team.blue: 3});
       while (game.state.phase == GamePhase.placingSpies) {
         game.placeSpy(game.state.emptyTerritory(game.state.turn).first);
       }
@@ -124,6 +124,42 @@ void main() {
         (piece) => piece.status == PieceStatus.excluded,
       );
       expect(game.repatriationDestinations(excluded.id), isEmpty);
+    });
+
+    test('territory size sets the spy allowance of every embassy', () {
+      const allowances = {
+        2: ['F2', 'G2', 'G3'],
+        3: ['E2', 'E3', 'F3', 'G4', 'G5', 'H4', 'H5', 'I6', 'I7'],
+        4: ['F4', 'F5', 'H6', 'H7', 'I8'],
+      };
+      final red = CheDukGame.embassyCandidates(Team.red);
+      expect(red.map((cell) => cell.label).toSet(), {
+        for (final labels in allowances.values) ...labels,
+      });
+      final mirrored = {
+        for (final cell in red) Hex.at(7 - cell.row, 8 - cell.column),
+      };
+      expect(CheDukGame.embassyCandidates(Team.blue), mirrored);
+      for (final cell in red) {
+        final expected = allowances.entries
+            .firstWhere((entry) => entry.value.contains(cell.label))
+            .key;
+        expect(
+          CheDukGame.spyAllowance(Team.red, cell),
+          expected,
+          reason: cell.label,
+        );
+        expect(
+          CheDukGame.spyAllowance(
+            Team.blue,
+            Hex.at(7 - cell.row, 8 - cell.column),
+          ),
+          expected,
+          reason: 'mirror of ${cell.label}',
+        );
+      }
+      expect(CheDukGame.territorySize(Team.red, Hex.at(1, 6)), 7);
+      expect(CheDukGame.territorySize(Team.red, Hex.at(3, 5)), 20);
     });
 
     test('tie winner can choose either order', () {

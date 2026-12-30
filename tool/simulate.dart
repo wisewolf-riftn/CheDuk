@@ -24,7 +24,7 @@ dart run tool/simulate.dart [options]
   --spies random|frontline|spread|defensive used in matchup/embassy/duel
   --tie-order first|second|random
   --red-embassy F4 --blue-embassy D5        fixed logical A/B openings in leg 1
-  --red-spies G4,F3,D1 --blue-spies C5,D6,E8 exact ordered spy cells (duel only)
+  --red-spies G4,F3,D1,E2 --blue-spies C5,D6,E8,E7 exact ordered spy cells (duel only)
   --weights path.json                     custom profiles / built-in overrides
   --workers 4 --trace-games 4
   --out build/simulation/latest
@@ -32,7 +32,7 @@ dart run tool/simulate.dart [options]
   --analyze result-directory               rebuild reports from saved games
   --help
 
-suite = style round robin + 23x23 embassy sweep + four spy strategy round robin.
+suite = style round robin + 17x17 embassy sweep + four spy strategy round robin.
 Each swapped leg mirrors the complete logical player condition, including fixed cells.
 Turn-limit games are censored, NOT forced draws. report.html works offline.
 ''';

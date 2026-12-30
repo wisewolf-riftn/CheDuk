@@ -148,12 +148,15 @@ class GameState {
 
   bool isInTerritory(Team team, Hex cell) {
     final embassy = embassies[team];
-    if (embassy == null || !cell.isOnBoard) return false;
-    final origin = embassy.position;
-    return team == Team.red
-        ? cell.q >= origin.q && cell.r <= origin.r
-        : cell.q <= origin.q && cell.r >= origin.r;
+    return embassy != null && territoryContains(team, embassy.position, cell);
   }
+
+  /// Territory geometry for any embassy cell, also before it is committed.
+  static bool territoryContains(Team team, Hex embassy, Hex cell) =>
+      cell.isOnBoard &&
+      (team == Team.red
+          ? cell.q >= embassy.q && cell.r <= embassy.r
+          : cell.q <= embassy.q && cell.r >= embassy.r);
 
   Set<Hex> emptyTerritory(Team team) => {
     for (final cell in Hex.cells)

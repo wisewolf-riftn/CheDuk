@@ -92,7 +92,8 @@ class BotAgent {
         ).toDouble(),
         EmbassyStrategy.wide => size.toDouble(),
         EmbassyStrategy.safe =>
-          -chief.position!.distanceTo(cell) - max(0, 3 - capacity) * 8.0,
+          -chief.position!.distanceTo(cell) -
+              max(0, CheDukGame.spyAllowance(team, cell) - capacity) * 8.0,
         EmbassyStrategy.random => 0,
       };
     }

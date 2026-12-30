@@ -483,7 +483,7 @@ class _GameScreenState extends State<GameScreen> {
   };
 
   List<Widget> _embassyControls() => [
-    const Text('자기 색 숫자가 표시된 칸을 선택하세요. 더 작은 숫자를 선택한 진영이 선공입니다.'),
+    const Text('자기 색 숫자가 표시된 칸을 선택하세요. 더 작은 숫자를 선택한 진영이 선공이며, 영역 크기에 따라 첩자 수가 달라집니다.'),
     const SizedBox(height: 12),
     if (_embassyDraft != null) ...[
       Container(
@@ -493,7 +493,9 @@ class _GameScreenState extends State<GameScreen> {
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
-          '${_embassyDraft!.label} 선택 · 거리 ${CheDukGame.embassyDistance(_state.turn, _embassyDraft!)}',
+          '${_embassyDraft!.label} 선택 · 거리 ${CheDukGame.embassyDistance(_state.turn, _embassyDraft!)}'
+          ' · 영역 ${CheDukGame.territorySize(_state.turn, _embassyDraft!)}칸'
+          ' · 첩자 ${CheDukGame.spyAllowance(_state.turn, _embassyDraft!)}개',
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
@@ -536,8 +538,7 @@ class _GameScreenState extends State<GameScreen> {
       Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
-          '${team.label} ${_game.spiesPlaced(team)} / ${_state.spyQuotas[team]}개 배치'
-          '${_state.spyQuotas[team]! < 3 ? ' · ${3 - _state.spyQuotas[team]!}개 제외' : ''}',
+          '${team.label} ${_game.spiesPlaced(team)} / ${_state.spyQuotas[team]}개 배치',
           style: TextStyle(fontWeight: FontWeight.w700, color: teamColor(team)),
         ),
       ),
@@ -904,7 +905,7 @@ class _GameScreenState extends State<GameScreen> {
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
           ),
           const Text(
-            '대사관을 비공개로 고릅니다. 거리 숫자가 작으면 선공이며, 동률이면 무작위로 뽑힌 진영이 선후공을 선택합니다. 후공부터 번갈아 자기 영역에 첩자를 배치합니다. 공간이 부족하면 배치하지 못한 첩자는 제외됩니다.',
+            '대사관을 비공개로 고릅니다. 거리 숫자가 작으면 선공이며, 동률이면 무작위로 뽑힌 진영이 선후공을 선택합니다. 첩자 수는 자기 영역이 10칸 이하면 2개, 11~19칸이면 3개, 20칸 이상이면 4개이며, 후공부터 번갈아 자기 영역에 배치합니다.',
           ),
           const SizedBox(height: 16),
           for (final type in PieceType.values)

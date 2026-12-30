@@ -112,6 +112,18 @@ class HexBoard extends StatelessWidget {
                           color: teamColor(state.turn),
                         ),
                       ),
+                    if (isCandidate)
+                      Positioned(
+                        bottom: r * .21,
+                        child: Text(
+                          '첩자 ${CheDukGame.spyAllowance(state.turn, cell)}',
+                          style: TextStyle(
+                            fontSize: (r * .26).clamp(7, 13),
+                            fontWeight: FontWeight.w700,
+                            color: teamColor(state.turn),
+                          ),
+                        ),
+                      ),
                     if (piece != null)
                       Positioned(
                         bottom: r * .21,

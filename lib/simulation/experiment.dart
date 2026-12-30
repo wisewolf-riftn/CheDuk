@@ -71,10 +71,10 @@ class ExperimentConfig {
     for (final cells in [fixedRedSpies, fixedBlueSpies]) {
       if (cells != null &&
           (cells.isEmpty ||
-              cells.length > 3 ||
+              cells.length > CheDukGame.maxSpies ||
               cells.toSet().length != cells.length)) {
         throw const FormatException(
-          'Spy cells must be a list of one to three distinct cells.',
+          'Spy cells must be a list of one to four distinct cells.',
         );
       }
     }

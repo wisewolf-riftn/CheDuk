@@ -193,12 +193,12 @@ void main() {
   });
 
   test(
-    'suite schedules 529 ambassador combinations and color-swapped legs',
+    'suite schedules 289 ambassador combinations and color-swapped legs',
     () {
       const config = ExperimentConfig(mode: ExperimentMode.suite, repeats: 1);
       final jobs = planExperiment(config);
-      expect(jobs.length, 1120);
-      expect(jobs.where((job) => job.experiment == 'embassy').length, 1058);
+      expect(jobs.length, 640);
+      expect(jobs.where((job) => job.experiment == 'embassy').length, 578);
       expect(jobs.where((job) => job.experiment == 'spies').length, 20);
       for (var i = 0; i < jobs.length; i += 2) {
         expect(jobs[i].seed, jobs[i + 1].seed);
@@ -288,12 +288,12 @@ void main() {
       maxTurns: 1,
       fixedRedEmbassy: parseCell('F4'),
       fixedBlueEmbassy: parseCell('D5'),
-      fixedRedSpies: ['G4', 'F3', 'D1'].map(parseCell).toList(),
-      fixedBlueSpies: ['C5', 'D6', 'E8'].map(parseCell).toList(),
+      fixedRedSpies: ['G4', 'F3', 'D1', 'E2'].map(parseCell).toList(),
+      fixedBlueSpies: ['C5', 'D6', 'E8', 'E7'].map(parseCell).toList(),
     );
     final jobs = planExperiment(config);
     final a = runGame(jobs[0], config), b = runGame(jobs[1], config);
-    expect(a['redOpening']['spies'], ['G4', 'F3', 'D1']);
+    expect(a['redOpening']['spies'], ['G4', 'F3', 'D1', 'E2']);
     expect(
       a['redOpening']['canonicalSpies'],
       b['blueOpening']['canonicalSpies'],

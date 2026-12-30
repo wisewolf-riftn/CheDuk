@@ -19,9 +19,9 @@ Future<void> setupGame(WidgetTester tester) async {
   await tap(tester, 'confirm-embassy');
   expect(find.text('비공개 선택 완료'), findsOneWidget);
   await tap(tester, 'handoff-ready');
-  await tap(tester, 'cell-F8');
+  await tap(tester, 'cell-D6');
   await tap(tester, 'confirm-embassy');
-  for (final cell in ['C8', 'G4', 'D8', 'F3', 'E8', 'D1']) {
+  for (final cell in ['C8', 'G4', 'D8', 'F3', 'E8', 'D1', 'E2']) {
     await tap(tester, 'cell-$cell');
   }
 }

@@ -48,6 +48,9 @@ class CheDukGame {
     return CheDukGame._branch(this, recordHistory);
   }
 
+  /// Spies prepared per team; the embassy decides how many enter the game.
+  static const maxSpies = 4;
+
   static GameState _initialState() {
     const fixed = [
       (PieceType.chief, 0, 8),
@@ -82,7 +85,7 @@ class CheDukGame {
           status: PieceStatus.reserve,
         ),
       );
-      for (var number = 1; number <= 3; number++) {
+      for (var number = 1; number <= maxSpies; number++) {
         pieces.add(
           Piece(
             id: '${team.name}_spy_$number',
@@ -101,25 +104,25 @@ class CheDukGame {
   }
 
   static Set<Hex> embassyCandidates(Team team) {
-    const red = [
-      [3, 4, 5],
+    const red = <List<int>>[
+      [],
       [4, 5, 6],
       [4, 5, 6],
       [5, 6, 7],
       [5, 6, 7],
-      [6, 7, 8],
-      [6, 7, 8],
       [7, 8],
+      [7, 8],
+      [8],
     ];
-    const blue = [
+    const blue = <List<int>>[
+      [0],
       [0, 1],
-      [0, 1, 2],
-      [0, 1, 2],
+      [0, 1],
       [1, 2, 3],
       [1, 2, 3],
       [2, 3, 4],
       [2, 3, 4],
-      [3, 4, 5],
+      [],
     ];
     final rows = team == Team.red ? red : blue;
     return {
@@ -130,6 +133,19 @@ class CheDukGame {
 
   static int embassyDistance(Team team, Hex cell) =>
       cell.distanceTo(team == Team.red ? Hex.at(3, 4) : Hex.at(4, 4));
+
+  /// Number of cells, including the embassy, in the territory it would create.
+  static int territorySize(Team team, Hex embassy) => Hex.cells
+      .where((cell) => GameState.territoryContains(team, embassy, cell))
+      .length;
+
+  /// A small territory is easier to defend, so it receives fewer spies.
+  static int spyAllowance(Team team, Hex embassy) =>
+      switch (territorySize(team, embassy)) {
+        <= 10 => 2,
+        <= 19 => 3,
+        _ => maxSpies,
+      };
 
   void chooseEmbassy(Hex cell) {
     _require(_state.phase == GamePhase.choosingEmbassy, '지금은 대사 배치 단계가 아닙니다.');
@@ -160,7 +176,7 @@ class CheDukGame {
     );
     for (final team in Team.values) {
       _log(
-        '${team.label} 대사관 ${choices[team]!.label} · 거리 ${embassyDistance(team, choices[team]!)}',
+        '${team.label} 대사관 ${choices[team]!.label} · 거리 ${embassyDistance(team, choices[team]!)} · 첩자 ${spyAllowance(team, choices[team]!)}개',
         team: team,
       );
     }
@@ -188,7 +204,7 @@ class CheDukGame {
   void _beginSpyPlacement(Team firstPlayer) {
     final quotas = {
       for (final team in Team.values)
-        team: min(3, _state.emptyTerritory(team).length),
+        team: spyAllowance(team, _state.embassies[team]!.position),
     };
     final pieces = [..._state.pieces];
     for (final team in Team.values) {
