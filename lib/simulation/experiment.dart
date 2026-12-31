@@ -6,6 +6,7 @@ import 'profiles.dart';
 
 enum ExperimentMode { matchup, embassy, spies, suite, duel }
 
+/// What the team that may choose the turn order picks, tied or not.
 enum TieOrder { first, second, random }
 
 class ExperimentConfig {

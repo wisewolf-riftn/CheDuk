@@ -169,6 +169,7 @@ void main() {
         final game = CheDukGame(random: Random(1));
         game.chooseEmbassy(parseCell('E3'));
         game.chooseEmbassy(parseCell('D6'));
+        game.chooseOrder(playFirst: true);
         for (final cell in ['C6', 'F3', 'C7', 'E2', 'D7', 'D1']) {
           game.placeSpy(parseCell(cell));
         }

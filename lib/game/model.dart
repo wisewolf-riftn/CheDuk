@@ -108,7 +108,7 @@ class GameState {
     Map<Team, String> returnRights = const {},
     Map<Team, int> spyQuotas = const {},
     this.firstPlayer,
-    this.tieChooser,
+    this.orderChooser,
     this.pendingSpyId,
     this.result,
     this.turnNumber = 1,
@@ -129,7 +129,9 @@ class GameState {
   final Map<Team, String> returnRights;
   final Map<Team, int> spyQuotas;
   final Team? firstPlayer;
-  final Team? tieChooser;
+
+  /// Team with the closer embassy, or the drawn team when distances are equal.
+  final Team? orderChooser;
   final String? pendingSpyId;
   final GameResult? result;
   final int turnNumber;
@@ -173,7 +175,7 @@ class GameState {
     Map<Team, String>? returnRights,
     Map<Team, int>? spyQuotas,
     Team? firstPlayer,
-    Team? tieChooser,
+    Team? orderChooser,
     String? pendingSpyId,
     bool clearPendingSpy = false,
     GameResult? result,
@@ -188,7 +190,7 @@ class GameState {
     returnRights: returnRights ?? this.returnRights,
     spyQuotas: spyQuotas ?? this.spyQuotas,
     firstPlayer: firstPlayer ?? this.firstPlayer,
-    tieChooser: tieChooser ?? this.tieChooser,
+    orderChooser: orderChooser ?? this.orderChooser,
     pendingSpyId: clearPendingSpy ? null : pendingSpyId ?? this.pendingSpyId,
     result: result ?? this.result,
     turnNumber: turnNumber ?? this.turnNumber,

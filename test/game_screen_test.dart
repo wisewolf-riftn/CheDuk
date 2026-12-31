@@ -21,6 +21,7 @@ Future<void> setupGame(WidgetTester tester) async {
   await tap(tester, 'handoff-ready');
   await tap(tester, 'cell-D6');
   await tap(tester, 'confirm-embassy');
+  await tap(tester, 'choose-first');
   for (final cell in ['C8', 'G4', 'D8', 'F3', 'E8', 'D1', 'E2']) {
     await tap(tester, 'cell-$cell');
   }
@@ -73,6 +74,48 @@ void main() {
     await tap(tester, 'handoff-ready');
     expect(find.text('블루 대사관 선택'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('closer embassy may take the second move on a narrow phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+    await tap(tester, 'cell-F4');
+    await tap(tester, 'confirm-embassy');
+    await tap(tester, 'handoff-ready');
+    await tap(tester, 'cell-D6');
+    await tap(tester, 'confirm-embassy');
+    expect(find.text('레드 선후공 선택'), findsOneWidget);
+    expect(find.text('선후공 선택권'), findsOneWidget);
+    expect(find.text('레드 대사관이 기준점에 더 가까워 선후공을 결정합니다.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tap(tester, 'choose-second');
+    expect(find.text('레드 첩자 배치'), findsOneWidget);
+    for (final cell in ['G4', 'C8', 'F3', 'D8', 'D1', 'E8', 'E2']) {
+      await tap(tester, 'cell-$cell');
+    }
+    expect(find.text('블루의 차례'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('equal distances are announced as a tie', (tester) async {
+    await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+    await tap(tester, 'cell-F4');
+    await tap(tester, 'confirm-embassy');
+    await tap(tester, 'handoff-ready');
+    await tap(tester, 'cell-D5');
+    await tap(tester, 'confirm-embassy');
+    expect(find.text('거리 동률'), findsOneWidget);
+    expect(
+      find.text('대사관의 거리가 같습니다. 무작위로 선택권을 얻은 진영이 선후공을 결정합니다.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('render a playable board for visual QA', (tester) async {

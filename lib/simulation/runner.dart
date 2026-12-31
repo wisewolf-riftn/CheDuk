@@ -265,7 +265,7 @@ Map<String, dynamic> runGame(
     'redProfile': redSpec.profile.name,
     'blueProfile': blueSpec.profile.name,
     'firstPlayer': game.state.firstPlayer!.name,
-    'tieChooser': game.state.tieChooser?.name,
+    'orderChooser': game.state.orderChooser?.name,
     'winner': ended ? game.state.result!.winner?.name : null,
     'status': ended ? 'finished' : 'censored',
     'endReason': ended ? game.state.result!.reason.name : 'turnLimit',
@@ -322,7 +322,7 @@ Map<String, dynamic> mirroredGame(Map<String, dynamic> game, GameJob job) {
         key: switch (key) {
           'id' => job.id,
           'swapped' => job.swapped,
-          'firstPlayer' || 'tieChooser' || 'winner' => swapTeam(value),
+          'firstPlayer' || 'orderChooser' || 'winner' => swapTeam(value),
           'redOpening' => swapOpening(game['blueOpening']),
           'blueOpening' => swapOpening(game['redOpening']),
           'redMetrics' => {...game['blueMetrics'] as Map<String, int>},

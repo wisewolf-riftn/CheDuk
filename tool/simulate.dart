@@ -22,7 +22,7 @@ dart run tool/simulate.dart [options]
   --depth 1|2 --beam 12 --reply-beam 6      bounded search (random bot is uniform)
   --embassy random|near|wide|safe           used in matchup/duel
   --spies random|frontline|spread|defensive used in matchup/embassy/duel
-  --tie-order first|second|random
+  --tie-order first|second|random           turn order picked by the closer (or drawn) player
   --red-embassy F4 --blue-embassy D5        fixed logical A/B openings in leg 1
   --red-spies G4,F3,D1,E2 --blue-spies C5,D6,E8,E7 exact ordered spy cells (duel only)
   --weights path.json                     custom profiles / built-in overrides

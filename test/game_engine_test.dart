@@ -65,10 +65,16 @@ void main() {
             reason: 'first selection stays private',
           );
           game.chooseEmbassy(blue);
-          if (game.state.phase == GamePhase.choosingOrder) {
-            game.chooseOrder(playFirst: true);
+          expect(game.state.phase, GamePhase.choosingOrder);
+          final chooser = game.state.orderChooser!;
+          final redDistance = CheDukGame.embassyDistance(Team.red, red);
+          final blueDistance = CheDukGame.embassyDistance(Team.blue, blue);
+          if (redDistance != blueDistance) {
+            expect(chooser, redDistance < blueDistance ? Team.red : Team.blue);
           }
+          game.chooseOrder(playFirst: true);
           final first = game.state.firstPlayer!;
+          expect(first, chooser);
           expect(game.state.turn, first.opponent);
           for (final cell in Hex.cells) {
             expect(
@@ -101,9 +107,7 @@ void main() {
       final game = CheDukGame(random: Random(1));
       game.chooseEmbassy(Hex.at(1, 6));
       game.chooseEmbassy(Hex.at(5, 3));
-      if (game.state.phase == GamePhase.choosingOrder) {
-        game.chooseOrder(playFirst: true);
-      }
+      game.chooseOrder(playFirst: true);
       expect(game.state.spyQuotas, {Team.red: 2, Team.blue: 3});
       while (game.state.phase == GamePhase.placingSpies) {
         game.placeSpy(game.state.emptyTerritory(game.state.turn).first);
@@ -168,10 +172,35 @@ void main() {
         game.chooseEmbassy(Hex.at(3, 5));
         game.chooseEmbassy(Hex.at(4, 3));
         expect(game.state.phase, GamePhase.choosingOrder);
-        final chooser = game.state.tieChooser!;
+        final chooser = game.state.orderChooser!;
         game.chooseOrder(playFirst: playFirst);
         expect(game.state.firstPlayer, playFirst ? chooser : chooser.opponent);
         expect(game.state.turn, game.state.firstPlayer!.opponent);
+      }
+    });
+
+    test('closer embassy can choose either order', () {
+      for (final (red, blue, closer) in [
+        (Hex.at(2, 4), Hex.at(5, 3), Team.red),
+        (Hex.at(1, 5), Hex.at(4, 3), Team.blue),
+      ]) {
+        for (final playFirst in [true, false]) {
+          final game = CheDukGame(random: Random(4));
+          game.chooseEmbassy(red);
+          game.chooseEmbassy(blue);
+          expect(game.state.phase, GamePhase.choosingOrder);
+          expect(game.state.turn, closer);
+          expect(game.state.orderChooser, closer);
+          expect(game.state.firstPlayer, isNull);
+          game.chooseOrder(playFirst: playFirst);
+          final first = playFirst ? closer : closer.opponent;
+          expect(game.state.firstPlayer, first);
+          expect(game.state.turn, first.opponent);
+          while (game.state.phase == GamePhase.placingSpies) {
+            game.placeSpy(game.state.emptyTerritory(game.state.turn).first);
+          }
+          expect(game.state.turn, first);
+        }
       }
     });
 

@@ -182,22 +182,28 @@ class CheDukGame {
     }
     final redDistance = embassyDistance(Team.red, choices[Team.red]!);
     final blueDistance = embassyDistance(Team.blue, choices[Team.blue]!);
-    if (redDistance == blueDistance) {
-      final chooser = Team.values[_random.nextInt(2)];
-      _state = _state.copyWith(
-        phase: GamePhase.choosingOrder,
-        turn: chooser,
-        tieChooser: chooser,
-      );
-      _log('거리 동률 · 무작위로 ${chooser.label}의 선택권이 정해졌습니다.');
-    } else {
-      _beginSpyPlacement(redDistance < blueDistance ? Team.red : Team.blue);
-    }
+    final isTied = redDistance == blueDistance;
+    // The closer embassy earns the choice of turn order, not the first move.
+    final chooser = isTied
+        ? Team.values[_random.nextInt(2)]
+        : redDistance < blueDistance
+        ? Team.red
+        : Team.blue;
+    _state = _state.copyWith(
+      phase: GamePhase.choosingOrder,
+      turn: chooser,
+      orderChooser: chooser,
+    );
+    _log(
+      isTied
+          ? '거리 동률 · 무작위로 ${chooser.label}의 선택권이 정해졌습니다.'
+          : '${chooser.label} 대사관이 더 가까움 · ${chooser.label}가 선후공을 고릅니다.',
+    );
   }
 
   void chooseOrder({required bool playFirst}) {
     _require(_state.phase == GamePhase.choosingOrder, '선후공 선택 단계가 아닙니다.');
-    final chooser = _state.tieChooser!;
+    final chooser = _state.orderChooser!;
     _beginSpyPlacement(playFirst ? chooser : chooser.opponent);
   }
 

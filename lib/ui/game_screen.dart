@@ -475,7 +475,7 @@ class _GameScreenState extends State<GameScreen> {
 
   String get _phaseLabel => switch (_state.phase) {
     GamePhase.choosingEmbassy => '대사 배치',
-    GamePhase.choosingOrder => '거리 동률',
+    GamePhase.choosingOrder => _isDistanceTied ? '거리 동률' : '선후공 선택권',
     GamePhase.placingSpies => '첩자 배치',
     GamePhase.choosingRepatriation => '상대의 선택',
     GamePhase.finished => '게임 종료',
@@ -483,7 +483,7 @@ class _GameScreenState extends State<GameScreen> {
   };
 
   List<Widget> _embassyControls() => [
-    const Text('자기 색 숫자가 표시된 칸을 선택하세요. 더 작은 숫자를 선택한 진영이 선공이며, 영역 크기에 따라 첩자 수가 달라집니다.'),
+    const Text('자기 색 숫자가 표시된 칸을 선택하세요. 더 작은 숫자를 선택한 진영이 선후공을 고르며, 영역 크기에 따라 첩자 수가 달라집니다.'),
     const SizedBox(height: 12),
     if (_embassyDraft != null) ...[
       Container(
@@ -515,8 +515,22 @@ class _GameScreenState extends State<GameScreen> {
     ),
   ];
 
+  bool get _isDistanceTied =>
+      CheDukGame.embassyDistance(
+        Team.red,
+        _state.embassies[Team.red]!.position,
+      ) ==
+      CheDukGame.embassyDistance(
+        Team.blue,
+        _state.embassies[Team.blue]!.position,
+      );
+
   List<Widget> _orderControls() => [
-    const Text('대사관의 거리가 같습니다. 무작위로 선택권을 얻은 진영이 선후공을 결정합니다.'),
+    Text(
+      _isDistanceTied
+          ? '대사관의 거리가 같습니다. 무작위로 선택권을 얻은 진영이 선후공을 결정합니다.'
+          : '${_state.turn.label} 대사관이 기준점에 더 가까워 선후공을 결정합니다.',
+    ),
     const SizedBox(height: 14),
     FilledButton(
       key: const ValueKey('choose-first'),
@@ -905,7 +919,7 @@ class _GameScreenState extends State<GameScreen> {
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
           ),
           const Text(
-            '대사관을 비공개로 고릅니다. 거리 숫자가 작으면 선공이며, 동률이면 무작위로 뽑힌 진영이 선후공을 선택합니다. 첩자 수는 자기 영역이 10칸 이하면 2개, 11~19칸이면 3개, 20칸 이상이면 4개이며, 후공부터 번갈아 자기 영역에 배치합니다.',
+            '대사관을 비공개로 고릅니다. 거리 숫자가 더 작은 진영이 선후공을 선택하며, 동률이면 무작위로 뽑힌 진영이 선택합니다. 첩자 수는 자기 영역이 10칸 이하면 2개, 11~19칸이면 3개, 20칸 이상이면 4개이며, 후공부터 번갈아 자기 영역에 배치합니다.',
           ),
           const SizedBox(height: 16),
           for (final type in PieceType.values)
