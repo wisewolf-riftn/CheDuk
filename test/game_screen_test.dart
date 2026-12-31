@@ -103,6 +103,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('embassy draft shows spies reduced to the free cells', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MainApp());
+    await tester.pumpAndSettle();
+    await tap(tester, 'cell-F1');
+    expect(find.text('F1 선택 · 거리 3 · 영역 4칸 · 첩자 1개'), findsOneWidget);
+  });
+
   testWidgets('equal distances are announced as a tie', (tester) async {
     await tester.pumpWidget(const MainApp());
     await tester.pumpAndSettle();

@@ -483,7 +483,9 @@ class _GameScreenState extends State<GameScreen> {
   };
 
   List<Widget> _embassyControls() => [
-    const Text('자기 색 숫자가 표시된 칸을 선택하세요. 더 작은 숫자를 선택한 진영이 선후공을 고르며, 영역 크기에 따라 첩자 수가 달라집니다.'),
+    const Text(
+      '자기 색 숫자가 표시된 칸을 선택하세요. 더 작은 숫자를 선택한 진영이 선후공을 고르며, 영역 크기에 따라 첩자 수가 달라집니다.',
+    ),
     const SizedBox(height: 12),
     if (_embassyDraft != null) ...[
       Container(
@@ -919,7 +921,7 @@ class _GameScreenState extends State<GameScreen> {
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
           ),
           const Text(
-            '대사관을 비공개로 고릅니다. 거리 숫자가 더 작은 진영이 선후공을 선택하며, 동률이면 무작위로 뽑힌 진영이 선택합니다. 첩자 수는 자기 영역이 10칸 이하면 2개, 11~19칸이면 3개, 20칸 이상이면 4개이며, 후공부터 번갈아 자기 영역에 배치합니다.',
+            '대사관을 비공개로 고릅니다. 거리 숫자가 더 작은 진영이 선후공을 선택하며, 동률이면 무작위로 뽑힌 진영이 선택합니다. 첩자 수는 자기 영역이 10칸 이하면 2개, 11~19칸이면 3개, 20칸 이상이면 4개이고, 빈칸이 모자라면 빈칸 수만큼 줄어듭니다. 첩자는 후공부터 번갈아 자기 영역에 배치합니다.',
           ),
           const SizedBox(height: 16),
           for (final type in PieceType.values)

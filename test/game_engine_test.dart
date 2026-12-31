@@ -51,9 +51,9 @@ void main() {
       expect(Hex.at(0, 9).isOnBoard, false);
     });
 
-    test('all 289 embassy combinations yield legal, disjoint setup', () {
-      expect(CheDukGame.embassyCandidates(Team.red).length, 17);
-      expect(CheDukGame.embassyCandidates(Team.blue).length, 17);
+    test('all 529 embassy combinations yield legal, disjoint setup', () {
+      expect(CheDukGame.embassyCandidates(Team.red).length, 23);
+      expect(CheDukGame.embassyCandidates(Team.blue).length, 23);
       for (final red in CheDukGame.embassyCandidates(Team.red)) {
         for (final blue in CheDukGame.embassyCandidates(Team.blue)) {
           final game = CheDukGame(random: Random(7));
@@ -87,6 +87,9 @@ void main() {
             game.placeSpy(game.state.emptyTerritory(game.state.turn).first);
           }
           expect(game.state.phase, GamePhase.playing);
+          for (final team in Team.values) {
+            expect(game.spiesPlaced(team), game.state.spyQuotas[team]);
+          }
           expect(game.state.turn, first);
           expect(
             game.state.pieces
@@ -130,11 +133,32 @@ void main() {
       expect(game.repatriationDestinations(excluded.id), isEmpty);
     });
 
+    test('spies shrink to the free cells of the smallest territories', () {
+      final game = CheDukGame(random: Random(1));
+      game.chooseEmbassy(Hex.at(0, 5));
+      game.chooseEmbassy(Hex.at(7, 3));
+      game.chooseOrder(playFirst: true);
+      expect(game.state.spyQuotas, {Team.red: 1, Team.blue: 1});
+      for (final team in Team.values) {
+        expect(game.state.emptyTerritory(team).length, 1);
+      }
+      game.placeSpy(game.state.emptyTerritory(game.state.turn).single);
+      game.placeSpy(game.state.emptyTerritory(game.state.turn).single);
+      expect(game.state.phase, GamePhase.playing);
+      expect(
+        game.state.pieces
+            .where((piece) => piece.status == PieceStatus.excluded)
+            .length,
+        6,
+      );
+    });
+
     test('territory size sets the spy allowance of every embassy', () {
       const allowances = {
-        2: ['F2', 'G2', 'G3'],
+        1: ['F1'],
+        2: ['D1', 'E1', 'F2', 'G2', 'G3'],
         3: ['E2', 'E3', 'F3', 'G4', 'G5', 'H4', 'H5', 'I6', 'I7'],
-        4: ['F4', 'F5', 'H6', 'H7', 'I8'],
+        4: ['F4', 'F5', 'G6', 'G7', 'H6', 'H7', 'H8', 'I8'],
       };
       final red = CheDukGame.embassyCandidates(Team.red);
       expect(red.map((cell) => cell.label).toSet(), {

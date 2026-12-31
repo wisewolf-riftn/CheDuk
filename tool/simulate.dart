@@ -32,7 +32,7 @@ dart run tool/simulate.dart [options]
   --analyze result-directory               rebuild reports from saved games
   --help
 
-suite = style round robin + 17x17 embassy sweep + four spy strategy round robin.
+suite = style round robin + 23x23 embassy sweep + four spy strategy round robin.
 Each swapped leg mirrors the complete logical player condition, including fixed cells.
 The rules are symmetric, so that leg is derived from the first one, not searched again;
 red and blue totals are therefore equal by construction.

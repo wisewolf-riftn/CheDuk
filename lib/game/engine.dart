@@ -51,19 +51,24 @@ class CheDukGame {
   /// Spies prepared per team; the embassy decides how many enter the game.
   static const maxSpies = 4;
 
+  /// Pieces with a fixed start, as red rows and columns; blue is a half turn.
+  static const _fixedPieces = [
+    (PieceType.chief, 0, 8),
+    (PieceType.guard, 0, 7),
+    (PieceType.guard, 1, 8),
+    (PieceType.envoy, 2, 8),
+    (PieceType.diplomat, 3, 8),
+    (PieceType.diplomat, 2, 7),
+  ];
+
+  static Hex _fixedCell(Team team, int row, int column) =>
+      team == Team.red ? Hex.at(row, column) : Hex.at(7 - row, 8 - column);
+
   static GameState _initialState() {
-    const fixed = [
-      (PieceType.chief, 0, 8),
-      (PieceType.guard, 0, 7),
-      (PieceType.guard, 1, 8),
-      (PieceType.envoy, 2, 8),
-      (PieceType.diplomat, 3, 8),
-      (PieceType.diplomat, 2, 7),
-    ];
     final pieces = <Piece>[];
     for (final team in Team.values) {
       final counts = <PieceType, int>{};
-      for (final (type, row, column) in fixed) {
+      for (final (type, row, column) in _fixedPieces) {
         final number = (counts[type] ?? 0) + 1;
         counts[type] = number;
         pieces.add(
@@ -71,9 +76,7 @@ class CheDukGame {
             id: '${team.name}_${type.name}_$number',
             team: team,
             type: type,
-            position: team == Team.red
-                ? Hex.at(row, column)
-                : Hex.at(7 - row, 8 - column),
+            position: _fixedCell(team, row, column),
           ),
         );
       }
@@ -105,24 +108,24 @@ class CheDukGame {
 
   static Set<Hex> embassyCandidates(Team team) {
     const red = <List<int>>[
-      [],
+      [3, 4, 5],
       [4, 5, 6],
       [4, 5, 6],
       [5, 6, 7],
       [5, 6, 7],
+      [6, 7, 8],
+      [6, 7, 8],
       [7, 8],
-      [7, 8],
-      [8],
     ];
     const blue = <List<int>>[
-      [0],
       [0, 1],
-      [0, 1],
+      [0, 1, 2],
+      [0, 1, 2],
       [1, 2, 3],
       [1, 2, 3],
       [2, 3, 4],
       [2, 3, 4],
-      [],
+      [3, 4, 5],
     ];
     final rows = team == Team.red ? red : blue;
     return {
@@ -139,13 +142,26 @@ class CheDukGame {
       .where((cell) => GameState.territoryContains(team, embassy, cell))
       .length;
 
-  /// A small territory is easier to defend, so it receives fewer spies.
-  static int spyAllowance(Team team, Hex embassy) =>
-      switch (territorySize(team, embassy)) {
-        <= 10 => 2,
-        <= 19 => 3,
-        _ => maxSpies,
-      };
+  /// A small territory is easier to defend, so it receives fewer spies, and
+  /// never more than fit beside the ambassador and the pieces already in place.
+  static int spyAllowance(Team team, Hex embassy) {
+    final size = territorySize(team, embassy);
+    final fixedInside = _fixedPieces
+        .where(
+          (piece) => GameState.territoryContains(
+            team,
+            embassy,
+            _fixedCell(team, piece.$2, piece.$3),
+          ),
+        )
+        .length;
+    final bySize = switch (size) {
+      <= 10 => 2,
+      <= 19 => 3,
+      _ => maxSpies,
+    };
+    return min(bySize, size - fixedInside - 1);
+  }
 
   void chooseEmbassy(Hex cell) {
     _require(_state.phase == GamePhase.choosingEmbassy, '지금은 대사 배치 단계가 아닙니다.');

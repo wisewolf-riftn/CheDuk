@@ -84,16 +84,13 @@ class BotAgent {
       final size = Hex.cells
           .where((target) => setup.isInTerritory(team, target))
           .length;
-      final capacity = setup.emptyTerritory(team).length - 1;
       return switch (spec.embassy) {
         EmbassyStrategy.near => -CheDukGame.embassyDistance(
           team,
           cell,
         ).toDouble(),
         EmbassyStrategy.wide => size.toDouble(),
-        EmbassyStrategy.safe =>
-          -chief.position!.distanceTo(cell) -
-              max(0, CheDukGame.spyAllowance(team, cell) - capacity) * 8.0,
+        EmbassyStrategy.safe => -chief.position!.distanceTo(cell).toDouble(),
         EmbassyStrategy.random => 0,
       };
     }

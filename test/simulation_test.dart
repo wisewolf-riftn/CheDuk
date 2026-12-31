@@ -194,12 +194,12 @@ void main() {
   });
 
   test(
-    'suite schedules 289 ambassador combinations and color-swapped legs',
+    'suite schedules 529 ambassador combinations and color-swapped legs',
     () {
       const config = ExperimentConfig(mode: ExperimentMode.suite, repeats: 1);
       final jobs = planExperiment(config);
-      expect(jobs.length, 640);
-      expect(jobs.where((job) => job.experiment == 'embassy').length, 578);
+      expect(jobs.length, 1120);
+      expect(jobs.where((job) => job.experiment == 'embassy').length, 1058);
       expect(jobs.where((job) => job.experiment == 'spies').length, 20);
       for (var i = 0; i < jobs.length; i += 2) {
         expect(jobs[i].seed, jobs[i + 1].seed);
