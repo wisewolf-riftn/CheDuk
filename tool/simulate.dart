@@ -34,6 +34,8 @@ dart run tool/simulate.dart [options]
 
 suite = style round robin + 17x17 embassy sweep + four spy strategy round robin.
 Each swapped leg mirrors the complete logical player condition, including fixed cells.
+The rules are symmetric, so that leg is derived from the first one, not searched again;
+red and blue totals are therefore equal by construction.
 Turn-limit games are censored, NOT forced draws. report.html works offline.
 ''';
 

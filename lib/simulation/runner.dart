@@ -297,6 +297,65 @@ Map<String, dynamic> runGame(
   };
 }
 
+/// Record of the color-swapped leg [job], derived from its already played
+/// partner [game] instead of searching the same moves again.
+///
+/// The rules are symmetric under a half turn of the board and both legs use the
+/// same seeds, so the swapped leg is always the mirror image of the first one.
+/// Traces are not mirrored; traced legs are played for real.
+Map<String, dynamic> mirroredGame(Map<String, dynamic> game, GameJob job) {
+  String? swapTeam(Object? team) =>
+      team == null ? null : Team.values.byName(team as String).opponent.name;
+  Map<String, dynamic> swapOpening(Object? opening) {
+    final source = Map<String, dynamic>.from(opening as Map);
+    String flip(Object? cell) => mirrored(parseCell(cell as String)).label;
+    return {
+      ...source,
+      'embassy': flip(source['embassy']),
+      'spies': (source['spies'] as List).map(flip).toList(),
+    };
+  }
+
+  return {
+    for (final MapEntry(:key, :value) in game.entries)
+      if (!const {'trace', 'initialBoard', 'history'}.contains(key))
+        key: switch (key) {
+          'id' => job.id,
+          'swapped' => job.swapped,
+          'firstPlayer' || 'tieChooser' || 'winner' => swapTeam(value),
+          'redOpening' => swapOpening(game['blueOpening']),
+          'blueOpening' => swapOpening(game['redOpening']),
+          'redMetrics' => {...game['blueMetrics'] as Map<String, int>},
+          'blueMetrics' => {...game['redMetrics'] as Map<String, int>},
+          _ when key.startsWith('red') => game['blue${key.substring(3)}'],
+          _ when key.startsWith('blue') => game['red${key.substring(4)}'],
+          _ => value,
+        },
+  };
+}
+
+List<Map<String, dynamic>> _runBatch(
+  List<GameJob> batch,
+  ExperimentConfig config,
+) {
+  final results = <Map<String, dynamic>>[];
+  for (var i = 0; i < batch.length; i++) {
+    final job = batch[i];
+    final trace = job.id < config.traceGames;
+    final followsPartner =
+        i > 0 &&
+        job.swapped &&
+        !batch[i - 1].swapped &&
+        batch[i - 1].pairId == job.pairId;
+    results.add(
+      followsPartner && !trace
+          ? mirroredGame(results.last, job)
+          : runGame(job, config, trace: trace),
+    );
+  }
+  return results;
+}
+
 Future<List<Map<String, dynamic>>> runExperiment(
   List<GameJob> jobs,
   ExperimentConfig config, {
@@ -309,19 +368,12 @@ Future<List<Map<String, dynamic>>> runExperiment(
   Future<void> worker() async {
     while (next < jobs.length) {
       final start = next;
+      // An even batch size keeps both legs of a planned pair together.
       next = min(next + 8, jobs.length);
       final batch = jobs.sublist(start, next);
       final computed = workers == 1
-          ? [
-              for (final job in batch)
-                runGame(job, config, trace: job.id < config.traceGames),
-            ]
-          : await Isolate.run(
-              () => [
-                for (final job in batch)
-                  runGame(job, config, trace: job.id < config.traceGames),
-              ],
-            );
+          ? _runBatch(batch, config)
+          : await Isolate.run(() => _runBatch(batch, config));
       results.addAll(computed);
       onProgress?.call(results.length, jobs.length);
       // Yield for CLI progress callbacks even when no isolates are requested.

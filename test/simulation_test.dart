@@ -240,6 +240,42 @@ void main() {
     },
   );
 
+  test('derived swapped legs equal games that are actually played', () async {
+    for (final config in [
+      // Random play and coin tosses across every personality; odd trace count
+      // leaves a traced first leg whose partner is derived.
+      const ExperimentConfig(
+        repeats: 2,
+        maxTurns: 40,
+        search: SearchSettings(beam: 3),
+        tieOrder: TieOrder.random,
+        traceGames: 3,
+      ),
+      // Different fixed openings and spy counts for the two players.
+      ExperimentConfig(
+        mode: ExperimentMode.duel,
+        repeats: 2,
+        profiles: const [
+          BotProfile('balanced', '균형형'),
+          BotProfile('hunter', '압박형', pressure: 12),
+        ],
+        maxTurns: 40,
+        search: const SearchSettings(depth: 2, beam: 3, replyBeam: 2),
+        fixedRedEmbassy: parseCell('F4'),
+        fixedBlueEmbassy: parseCell('D6'),
+        fixedRedSpies: ['G4', 'F3', 'D1', 'E2'].map(parseCell).toList(),
+        traceGames: 0,
+      ),
+    ]) {
+      final jobs = planExperiment(config);
+      final played = [
+        for (final job in jobs)
+          runGame(job, config, trace: job.id < config.traceGames),
+      ];
+      expect(jsonEncode(await runExperiment(jobs, config)), jsonEncode(played));
+    }
+  });
+
   test('worker count does not change results', () async {
     const config = ExperimentConfig(
       mode: ExperimentMode.duel,
